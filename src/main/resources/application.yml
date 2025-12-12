@@ -1,0 +1,13 @@
+spring:
+  main:
+    web-application-type: none
+  application:
+    name: app-onboarding-tracker
+  datasource:
+    url: jdbc:sqlite:app-onboarding.db
+    driver-class-name: org.sqlite.JDBC
+  jpa:
+    database-platform: org.hibernate.community.dialect.SQLiteDialect
+    hibernate:
+      ddl-auto: update
+    defer-datasource-initialization: true
