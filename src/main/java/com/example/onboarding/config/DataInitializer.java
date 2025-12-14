@@ -9,12 +9,14 @@ import java.util.List;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Configuration
 public class DataInitializer {
 
     @Bean
+    @Order(1)
     CommandLineRunner seedDatabase(OnboardingRecordRepository records,
                                    UserAccountRepository users,
                                    PasswordEncoder passwordEncoder) {
@@ -31,7 +33,7 @@ public class DataInitializer {
                 UserAccount admin = new UserAccount(
                         "admin",
                         passwordEncoder.encode("test123"),
-                        AccessLevel.READ_WRITE
+                        AccessLevel.ADMIN
                 );
                 users.save(admin);
 
