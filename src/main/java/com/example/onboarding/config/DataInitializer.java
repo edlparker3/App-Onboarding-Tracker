@@ -1,11 +1,8 @@
 package com.example.onboarding.config;
 
 import com.example.onboarding.model.AccessLevel;
-import com.example.onboarding.model.OnboardingRecord;
 import com.example.onboarding.model.UserAccount;
-import com.example.onboarding.repository.OnboardingRecordRepository;
 import com.example.onboarding.repository.UserAccountRepository;
-import java.util.List;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -17,33 +14,35 @@ public class DataInitializer {
 
     @Bean
     @Order(1)
-    CommandLineRunner seedDatabase(OnboardingRecordRepository records,
-                                   UserAccountRepository users,
+    CommandLineRunner seedDatabase(UserAccountRepository users,
                                    PasswordEncoder passwordEncoder) {
         return args -> {
-            if (records.count() == 0) {
-                List.of(
-                        new OnboardingRecord("ITAP-100", "Customer Billing Portal", "2024-05", "In Progress", "Integration"),
-                        new OnboardingRecord("ITAP-200", "Fraud Insights", "2024-06", "Planning", "Discovery"),
-                        new OnboardingRecord("ITAP-300", "Payments Core", "2024-08", "Blocked", "Security Review")
-                ).forEach(records::save);
-            }
-
-            if (users.count() == 0) {
-                UserAccount admin = new UserAccount(
-                        "admin",
-                        passwordEncoder.encode("test123"),
-                        AccessLevel.ADMIN
-                );
-                users.save(admin);
-
-                UserAccount analyst = new UserAccount(
-                        "analyst",
-                        passwordEncoder.encode("analyst123"),
-                        AccessLevel.READ_ONLY
-                );
-                users.save(analyst);
+            boolean hadExistingUsers = users.count() > 0;
+            ensureUserExists(users, passwordEncoder, "admin", "test123", AccessLevel.ADMIN, "System", "Administrator");
+            if (!hadExistingUsers) {
+                ensureUserExists(users, passwordEncoder, "analyst", "analyst123", AccessLevel.READ_ONLY, "Data", "Analyst");
             }
         };
+    }
+
+    private void ensureUserExists(UserAccountRepository users,
+                                  PasswordEncoder passwordEncoder,
+                                  String username,
+                                  String defaultPassword,
+                                  AccessLevel accessLevel,
+                                  String firstName,
+                                  String lastName) {
+        users.findByUsername(username).ifPresentOrElse(existing -> {
+            if (existing.getAccessLevel() != accessLevel) {
+                existing.setAccessLevel(accessLevel);
+                users.save(existing);
+            }
+        }, () -> users.save(new UserAccount(
+                username,
+                passwordEncoder.encode(defaultPassword),
+                accessLevel,
+                firstName,
+                lastName
+        )));
     }
 }

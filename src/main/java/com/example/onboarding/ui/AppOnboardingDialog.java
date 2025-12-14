@@ -2,32 +2,59 @@ package com.example.onboarding.ui;
 
 import com.example.onboarding.model.ApplicationInfo;
 import com.example.onboarding.model.ApplicationOnboardingRecord;
-
 import java.util.List;
-import java.util.function.Predicate;
-
 import javafx.collections.FXCollections;
-import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
+import javafx.util.Callback;
 
 public class AppOnboardingDialog extends Dialog<ApplicationOnboardingRecord> {
 
     private final ApplicationOnboardingRecord onboardingRecord;
 
-    public AppOnboardingDialog(ApplicationOnboardingRecord existing, List<String> overallStatus, List<String> naReason, List<String> currentPhase) {
+    public AppOnboardingDialog(ApplicationOnboardingRecord existing,
+                               List<ApplicationInfo> applications,
+                               List<String> overallStatus,
+                               List<String> naReason,
+                               List<String> currentPhase) {
         this.onboardingRecord = existing != null ? existing : new ApplicationOnboardingRecord();
 
         setTitle(existing == null ? "Add Application Onboarding" : "Edit Application Onboarding");
         setHeaderText(existing == null ? "Create a new application onboarding" : "Update application onboarding details");
         getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        ComboBox<ApplicationInfo> applicationField = new ComboBox<>(FXCollections.observableArrayList(applications));
+        applicationField.setPromptText("Select application");
+        Callback<javafx.scene.control.ListView<ApplicationInfo>, ListCell<ApplicationInfo>> cellFactory =
+                listView -> new ListCell<>() {
+                    @Override
+                    protected void updateItem(ApplicationInfo item, boolean empty) {
+                        super.updateItem(item, empty);
+                        if (empty || item == null) {
+                            setText(null);
+                        } else {
+                            setText(item.getAppName() + " (" + item.getITAPID() + ")");
+                        }
+                    }
+                };
+
+        applicationField.setCellFactory(cellFactory);
+        applicationField.setButtonCell(cellFactory.call(null));
+
+        if (onboardingRecord.getAppId() != null) {
+            applications.stream()
+                    .filter(app -> onboardingRecord.getAppId().equals(app.getId()))
+                    .findFirst()
+                    .ifPresent(applicationField::setValue);
+        }
 
         ComboBox<String> overallStatusField = new ComboBox<>(FXCollections.observableArrayList(overallStatus));
         overallStatusField.setEditable(true);
@@ -57,8 +84,6 @@ public class AppOnboardingDialog extends Dialog<ApplicationOnboardingRecord> {
         }
 
         TextField targetMonthField = new TextField(onboardingRecord.getTargetMonth());
-        targetMonthField.setPrefWidth(50);
-
         TextField platformField = new TextField(onboardingRecord.getPlatform());
         TextField deloitteLeadField = new TextField(onboardingRecord.getDeloitteLead());
         TextField attLeadField = new TextField(onboardingRecord.getAttLead());
@@ -89,6 +114,7 @@ public class AppOnboardingDialog extends Dialog<ApplicationOnboardingRecord> {
         grid.setPadding(new Insets(20, 15, 10, 15));
 
         int row = 0;
+        grid.addRow(row++, new Label("Application"), applicationField);
         grid.addRow(row++, new Label("Target Month"), targetMonthField);
         grid.addRow(row++, new Label("Platform"), platformField);
         grid.addRow(row++, new Label("Overall Status"), overallStatusField);
@@ -114,8 +140,16 @@ public class AppOnboardingDialog extends Dialog<ApplicationOnboardingRecord> {
 
         getDialogPane().setContent(grid);
 
+        Button okButton = (Button) getDialogPane().lookupButton(ButtonType.OK);
+        okButton.disableProperty().bind(applicationField.valueProperty().isNull());
+
         setResultConverter(button -> {
             if (button == ButtonType.OK) {
+                ApplicationInfo selectedApp = applicationField.getValue();
+                if (selectedApp == null) {
+                    return null;
+                }
+                
                 String status = overallStatusField.getEditor().getText();
                 String phase = currentPhaseield.getEditor().getText();
                 String reason = naReasonField.getEditor().getText();
@@ -125,29 +159,30 @@ public class AppOnboardingDialog extends Dialog<ApplicationOnboardingRecord> {
                     return null;
                 }
 
+                onboardingRecord.setAppId(selectedApp.getId());
                 onboardingRecord.setTargetMonth(targetMonthField.getText().trim());
-                onboardingRecord.setPlatform(platformField.getText().trim());
+                onboardingRecord.setPlatform(trim(platformField));
                 onboardingRecord.setOverallStatus(status.trim());
-                onboardingRecord.setDeloitteLead(deloitteLeadField.getText().trim());
-                onboardingRecord.setAttLead(attLeadField.getText().trim());
-                onboardingRecord.setSitLead(sitLeadField.getText().trim());
-                onboardingRecord.setDeveloper(developerField.getText().trim());
-                onboardingRecord.setConnetor(connectorField.getText().trim());
+                onboardingRecord.setDeloitteLead(trim(deloitteLeadField));
+                onboardingRecord.setAttLead(trim(attLeadField));
+                onboardingRecord.setSitLead(trim(sitLeadField));
+                onboardingRecord.setDeveloper(trim(developerField));
+                onboardingRecord.setConnetor(trim(connectorField));
                 onboardingRecord.setCurrentPhase(phase.trim());
-                onboardingRecord.setSpRequirements(spRequirementsField.getText().trim());
-                onboardingRecord.setEntraAuthZ(entraAuthZField.getText().trim());
-                onboardingRecord.setWorkbookCompliance(workbookComplianceField.getText().trim());
-                onboardingRecord.setDesign(designField.getText().trim());
-                onboardingRecord.setDevelopment(developmentField.getText().trim());
-                onboardingRecord.setSit(sitField.getText().trim());
-                onboardingRecord.setStageDepoloyReq(stageDeployRequestField.getText().trim());
-                onboardingRecord.setStageMerge(stageMergeField.getText().trim());
-                onboardingRecord.setStageDeploy(stageDeployField.getText().trim());
-                onboardingRecord.setUat(uatField.getText().trim());
-                onboardingRecord.setProdMerge(prodMergeField.getText().trim());
-                onboardingRecord.setProdDeploy(prodDeployField.getText().trim());
-                onboardingRecord.setProdGoLive(prodGoLiveField.getText().trim());
-                onboardingRecord.setPvt(pvtField.getText().trim());
+                onboardingRecord.setSpRequirements(trim(spRequirementsField));
+                onboardingRecord.setEntraAuthZ(trim(entraAuthZField));
+                onboardingRecord.setWorkbookCompliance(trim(workbookComplianceField));
+                onboardingRecord.setDesign(trim(designField));
+                onboardingRecord.setDevelopment(trim(developmentField));
+                onboardingRecord.setSit(trim(sitField));
+                onboardingRecord.setStageDepoloyReq(trim(stageDeployRequestField));
+                onboardingRecord.setStageMerge(trim(stageMergeField));
+                onboardingRecord.setStageDeploy(trim(stageDeployField));
+                onboardingRecord.setUat(trim(uatField));
+                onboardingRecord.setProdMerge(trim(prodMergeField));
+                onboardingRecord.setProdDeploy(trim(prodDeployField));
+                onboardingRecord.setProdGoLive(trim(prodGoLiveField));
+                onboardingRecord.setPvt(trim(pvtField));
                 onboardingRecord.setNaReason(reason.trim());
                 onboardingRecord.setComments(trim(commentsField));
                 return onboardingRecord;
@@ -156,19 +191,11 @@ public class AppOnboardingDialog extends Dialog<ApplicationOnboardingRecord> {
         });
     }
 
-    private boolean isBlank(TextField field) {
-        return field.getText() == null || field.getText().trim().isEmpty();
-    }
-
-    private boolean isBlank(TextArea field) {
-        return field.getText() == null || field.getText().trim().isEmpty();
-    }
-
-    private String trim(TextField field) {
+    private String trim(TextArea field) {
         return field.getText() == null ? null : field.getText().trim();
     }
 
-    private String trim(TextArea field) {
+    private String trim(TextField field) {
         return field.getText() == null ? null : field.getText().trim();
     }
 }

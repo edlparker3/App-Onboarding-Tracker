@@ -30,11 +30,13 @@ public class UserService {
         return repository.findAll();
     }
 
-    public UserAccount createUser(String username, String rawPassword, AccessLevel accessLevel) {
+    public UserAccount createUser(String username, String rawPassword, AccessLevel accessLevel, String firstName, String lastName) {
         UserAccount user = new UserAccount();
         user.setUsername(username);
         user.setPasswordHash(passwordEncoder.encode(rawPassword));
         user.setAccessLevel(accessLevel);
+        user.setFirstName(firstName);
+        user.setLastName(lastName);
         return repository.save(user);
     }
 

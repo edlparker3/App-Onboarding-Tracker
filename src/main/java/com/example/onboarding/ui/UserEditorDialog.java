@@ -27,6 +27,12 @@ public class UserEditorDialog extends Dialog<UserFormResult> {
         ComboBox<AccessLevel> roleField = new ComboBox<>(FXCollections.observableArrayList(AccessLevel.values()));
         roleField.getSelectionModel().select(AccessLevel.READ_ONLY);
 
+        TextField firstnameField = new TextField();
+        usernameField.setPromptText("firstname");
+
+        TextField lastnameField = new TextField();
+        usernameField.setPromptText("lastname");
+
         GridPane grid = new GridPane();
         grid.setHgap(10);
         grid.setVgap(10);
@@ -35,6 +41,8 @@ public class UserEditorDialog extends Dialog<UserFormResult> {
         grid.addRow(0, new Label("Username"), usernameField);
         grid.addRow(1, new Label("Password"), passwordField);
         grid.addRow(2, new Label("Access"), roleField);
+        grid.addRow(3, new Label("First Name"), firstnameField);
+        grid.addRow(4, new Label("Last Name"), lastnameField);
 
         getDialogPane().setContent(grid);
 
@@ -43,10 +51,12 @@ public class UserEditorDialog extends Dialog<UserFormResult> {
                 String username = usernameField.getText() == null ? "" : usernameField.getText().trim();
                 String password = passwordField.getText() == null ? "" : passwordField.getText().trim();
                 AccessLevel access = roleField.getValue();
+                String firstname = passwordField.getText() == null ? "" : firstnameField.getText().trim();
+                String lastname = passwordField.getText() == null ? "" : lastnameField.getText().trim();
                 if (username.isEmpty() || password.isEmpty() || access == null) {
                     return null;
                 }
-                return new UserFormResult(username, password, access);
+                return new UserFormResult(username, password, access, firstname, lastname);
             }
             return null;
         });

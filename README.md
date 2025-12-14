@@ -6,8 +6,9 @@ Spring Boot + JavaFX desktop application backed by SQLite. Sign in with role-bas
 
 - **SQLite persistence** with Spring Data JPA
 - **Login screen** with seeded accounts (`admin`/`admin123`, `analyst`/`analyst123`)
-- **Role-aware UI**: read-only accounts can view records; read/write accounts can add/edit/delete and manage users
+- **Role-aware UI**: read-only accounts can view records, read/write accounts can add/edit/delete records, and admin accounts can manage users
 - **Record management**: list screen plus dialogs for creating/updating onboarding records
+- **RAID log**: capture and edit RAID entries (category, priority, owners, dates, etc.)
 - **User management**: add new users and adjust access levels or reset passwords
 
 ## Prerequisites
@@ -34,7 +35,7 @@ The JavaFX UI launches immediately; no browser or separate server is required.
 
 | Username | Password    | Access       |
 |----------|-------------|--------------|
-| `admin`  | `test123`   | `READ_WRITE` |
+| `admin`  | `test123`   | `ADMIN` |
 | `analyst`| `analyst123`| `READ_ONLY`  |
 
 Use the Users tab (visible only to read/write accounts) to create additional accounts or adjust permissions.
